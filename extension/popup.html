@@ -1,0 +1,311 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>VocalCut</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Azeret+Mono:wght@300;400;500;600&family=Bebas+Neue&display=swap');
+
+:root {
+  --bg:       #07090d;
+  --s1:       #0d1117;
+  --s2:       #131920;
+  --s3:       #1a2330;
+  --border:   #1e2d3d;
+  --border2:  #253545;
+  --c:        #00c8f0;      /* cyan accent */
+  --cg:       rgba(0,200,240,0.08);
+  --g:        #00e090;      /* green */
+  --gg:       rgba(0,224,144,0.08);
+  --r:        #ff3e5a;
+  --a:        #ffaa00;
+  --txt:      #b8ccd8;
+  --muted:    #3d5568;
+  --muted2:   #253040;
+}
+
+*{margin:0;padding:0;box-sizing:border-box;}
+
+body {
+  width:340px;
+  background:var(--bg);
+  color:var(--txt);
+  font-family:'Azeret Mono',monospace;
+  font-size:12px;
+  user-select:none;
+}
+
+/* ── TOP BAR ── */
+.topbar {
+  display:flex;align-items:center;justify-content:space-between;
+  padding:12px 16px 10px;
+  border-bottom:1px solid var(--border);
+  background:var(--s1);
+}
+
+.wordmark {
+  font-family:'Bebas Neue',sans-serif;
+  font-size:26px;letter-spacing:2px;
+  color:var(--c);line-height:1;
+}
+
+.srv {
+  display:flex;align-items:center;gap:5px;
+  padding:3px 9px;border-radius:99px;
+  background:var(--s2);border:1px solid var(--border2);
+  font-size:9px;color:var(--muted);white-space:nowrap;
+}
+.led{width:6px;height:6px;border-radius:50%;background:var(--muted2);flex-shrink:0;}
+.led.on {background:var(--g);box-shadow:0 0 6px var(--g);}
+.led.off{background:var(--r);}
+.led.chk{background:var(--a);animation:blink .9s infinite;}
+@keyframes blink{0%,100%{opacity:1}50%{opacity:.2}}
+
+/* ── SECTIONS ── */
+.body{padding:12px 16px;display:flex;flex-direction:column;gap:10px;}
+
+/* video strip */
+.vid-strip {
+  background:var(--s1);border:1px solid var(--border);
+  border-radius:8px;padding:10px 12px;min-height:48px;
+  display:flex;align-items:center;gap:10px;
+}
+.vid-thumb{
+  width:56px;height:32px;border-radius:4px;
+  background:var(--s3);flex-shrink:0;overflow:hidden;
+  display:flex;align-items:center;justify-content:center;
+  font-size:18px;color:var(--muted);
+}
+.vid-thumb img{width:100%;height:100%;object-fit:cover;}
+.vid-meta{flex:1;min-width:0;}
+.vid-title{
+  font-size:10px;color:var(--txt);line-height:1.4;
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+}
+.vid-id{font-size:9px;color:var(--muted);margin-top:2px;}
+.no-vid{font-size:11px;color:var(--muted);width:100%;text-align:center;}
+
+/* backend selector */
+.sec-lbl{font-size:9px;color:var(--muted);letter-spacing:1.5px;text-transform:uppercase;margin-bottom:6px;}
+
+.be-row{display:grid;grid-template-columns:repeat(3,1fr);gap:5px;}
+.be-btn{
+  padding:7px 4px;
+  background:var(--s1);border:1px solid var(--border);border-radius:7px;
+  color:var(--muted);font-family:'Azeret Mono',monospace;font-size:9px;
+  cursor:pointer;text-align:center;transition:all .15s;
+  display:flex;flex-direction:column;align-items:center;gap:3px;
+}
+.be-btn:hover{border-color:var(--border2);color:var(--txt);}
+.be-icon{font-size:14px;line-height:1;}
+.be-sub{font-size:7px;opacity:.6;}
+
+.be-btn.active-nv{border-color:#76b900;background:rgba(118,185,0,.1);color:#76b900;}
+.be-btn.active-amd{border-color:#e1251b;background:rgba(225,37,27,.1);color:#e1251b;}
+.be-btn.active-cpu{border-color:var(--c);background:var(--cg);color:var(--c);}
+
+.be-note{
+  font-size:9px;color:var(--muted);
+  padding:6px 10px;background:var(--s1);border:1px solid var(--border);
+  border-radius:6px;line-height:1.5;
+}
+.be-note b{color:var(--txt);}
+
+/* ── BIG BUTTON ── */
+.go-btn{
+  width:100%;padding:11px;border-radius:8px;border:none;
+  font-family:'Bebas Neue',sans-serif;font-size:16px;letter-spacing:1.5px;
+  cursor:pointer;transition:all .15s;
+  background:var(--c);color:#000;
+}
+.go-btn:hover{filter:brightness(1.1);transform:translateY(-1px);}
+.go-btn:active{transform:none;}
+.go-btn:disabled{background:var(--s2);color:var(--muted);cursor:not-allowed;transform:none;filter:none;}
+.go-btn.stopping{background:var(--r);color:#fff;}
+
+/* ── PROGRESS ── */
+.prog-wrap{display:none;}
+.prog-wrap.show{display:block;}
+
+.prog-head{display:flex;justify-content:space-between;font-size:9px;color:var(--muted);margin-bottom:5px;}
+.prog-track{height:2px;background:var(--border2);border-radius:99px;overflow:hidden;margin-bottom:6px;}
+.prog-bar{height:100%;border-radius:99px;background:var(--c);transition:width .4s ease;width:0%;}
+.prog-bar.ind{width:30%!important;animation:sweep 1.3s ease-in-out infinite;}
+@keyframes sweep{0%{transform:translateX(-100%)}100%{transform:translateX(500%)}}
+
+.log-line{font-size:9px;color:var(--muted);padding:2px 0;line-height:1.5;}
+.log-line.step{color:var(--c);}
+.log-line.ok{color:var(--g);}
+.log-line.err{color:var(--r);}
+
+/* ── PLAYER ── */
+.player{
+  display:none;
+  background:var(--s1);border:1px solid var(--g);
+  border-radius:10px;padding:12px 14px;
+  flex-direction:column;gap:8px;
+}
+.player.show{display:flex;}
+
+.pl-top{display:flex;align-items:center;justify-content:space-between;}
+.pl-label{font-size:9px;color:var(--g);letter-spacing:1px;text-transform:uppercase;}
+.pl-badge{
+  font-size:8px;padding:2px 7px;border-radius:99px;
+  background:var(--gg);color:var(--g);border:1px solid rgba(0,224,144,.3);
+  animation:pulse-g 2s ease-in-out infinite;
+}
+@keyframes pulse-g{0%,100%{opacity:1}50%{opacity:.5}}
+
+/* timeline */
+.timeline{display:flex;align-items:center;gap:8px;}
+.tl-time{font-size:9px;color:var(--muted);white-space:nowrap;min-width:28px;}
+.tl-track{
+  flex:1;height:4px;background:var(--s3);border-radius:99px;
+  position:relative;cursor:pointer;
+}
+.tl-fill{
+  height:100%;background:var(--g);border-radius:99px;
+  pointer-events:none;transition:width .5s linear;width:0%;
+}
+.tl-thumb{
+  position:absolute;top:50%;transform:translate(-50%,-50%);
+  width:10px;height:10px;border-radius:50%;
+  background:var(--g);box-shadow:0 0 6px var(--g);
+  left:0%;pointer-events:none;transition:left .5s linear;
+}
+
+/* controls row */
+.pl-controls{display:flex;align-items:center;gap:10px;}
+.pl-btn{
+  width:28px;height:28px;border-radius:50%;border:1px solid var(--border2);
+  background:var(--s2);color:var(--txt);cursor:pointer;
+  display:flex;align-items:center;justify-content:center;font-size:11px;
+  transition:all .15s;flex-shrink:0;
+}
+.pl-btn:hover{border-color:var(--g);color:var(--g);}
+.pl-btn.big{width:34px;height:34px;font-size:14px;}
+
+.vol-row{display:flex;align-items:center;gap:6px;flex:1;}
+.vol-icon{font-size:11px;color:var(--muted);}
+.vol-slider{
+  flex:1;height:3px;-webkit-appearance:none;appearance:none;
+  background:var(--s3);border-radius:99px;cursor:pointer;outline:none;
+}
+.vol-slider::-webkit-slider-thumb{
+  -webkit-appearance:none;width:12px;height:12px;
+  border-radius:50%;background:var(--g);cursor:pointer;
+}
+
+.pl-dl{
+  width:100%;padding:7px;border-radius:6px;
+  background:transparent;border:1px solid var(--border2);
+  color:var(--muted);font-family:'Azeret Mono',monospace;font-size:9px;
+  cursor:pointer;transition:all .15s;text-align:center;letter-spacing:.5px;
+}
+.pl-dl:hover{border-color:var(--g);color:var(--g);}
+
+/* ── FOOTER ── */
+.footer{
+  padding:7px 16px 11px;border-top:1px solid var(--border);
+  font-size:8px;color:var(--muted);text-align:center;letter-spacing:.3px;
+  background:var(--s1);
+}
+
+::-webkit-scrollbar{width:2px;}
+::-webkit-scrollbar-thumb{background:var(--border2);}
+</style>
+</head>
+<body>
+
+<!-- TOP BAR -->
+<div class="topbar">
+  <div class="wordmark">VocalCut</div>
+  <div class="srv">
+    <div class="led chk" id="led"></div>
+    <span id="srvTxt">checking…</span>
+  </div>
+</div>
+
+<div class="body">
+
+  <!-- Video strip -->
+  <div class="vid-strip" id="vidStrip">
+    <span class="no-vid" id="noVid">Open a YouTube video to begin</span>
+    <div class="vid-thumb" id="vidThumb" style="display:none"><span>▶</span></div>
+    <div class="vid-meta" id="vidMeta" style="display:none">
+      <div class="vid-title" id="vidTitle"></div>
+      <div class="vid-id"   id="vidId"></div>
+    </div>
+  </div>
+
+  <!-- Backend -->
+  <div id="setupSection">
+    <div class="sec-lbl">Compute backend</div>
+    <div class="be-row">
+      <button class="be-btn" data-be="cuda">
+        <span class="be-icon">⬡</span>NVIDIA<span class="be-sub">CUDA</span>
+      </button>
+      <button class="be-btn active-amd" data-be="directml">
+        <span class="be-icon">◈</span>AMD<span class="be-sub">DirectML</span>
+      </button>
+      <button class="be-btn" data-be="cpu">
+        <span class="be-icon">▣</span>CPU<span class="be-sub">Universal</span>
+      </button>
+    </div>
+  </div>
+
+  <div class="be-note" id="beNote">
+    <b>AMD / DirectML</b> — ONNX + DirectML provider. Any DirectX 12 GPU. ~40–90s on AMD APUs.
+  </div>
+
+  <!-- Main button -->
+  <button class="go-btn" id="goBtn" disabled>REMOVE BACKGROUND MUSIC</button>
+
+  <!-- Progress (persists across popup open/close via storage) -->
+  <div class="prog-wrap" id="progWrap">
+    <div class="prog-head">
+      <span id="progStage">Initialising…</span>
+      <span id="progPct"></span>
+    </div>
+    <div class="prog-track"><div class="prog-bar ind" id="progBar"></div></div>
+    <div id="logLines"></div>
+  </div>
+
+  <!-- Player (shown when done) -->
+  <div class="player" id="player">
+    <div class="pl-top">
+      <span class="pl-label">Clean Audio</span>
+      <span class="pl-badge" id="plBadge">● LIVE SYNC</span>
+    </div>
+
+    <div class="timeline">
+      <span class="tl-time" id="tlCur">0:00</span>
+      <div class="tl-track" id="tlTrack">
+        <div class="tl-fill" id="tlFill"></div>
+        <div class="tl-thumb" id="tlThumb"></div>
+      </div>
+      <span class="tl-time" id="tlDur">0:00</span>
+    </div>
+
+    <div class="pl-controls">
+      <button class="pl-btn big" id="plPlayPause" title="Play/Pause">▶</button>
+      <div class="vol-row">
+        <span class="vol-icon">🔊</span>
+        <input type="range" class="vol-slider" id="volSlider" min="0" max="1" step="0.02" value="1"/>
+      </div>
+      <button class="pl-btn" id="plStop" title="Stop & restore original audio">✕</button>
+    </div>
+
+    <button class="pl-dl" id="plDl">↓ download clean wav</button>
+  </div>
+
+</div>
+
+<div class="footer">
+  kuielab_b_vocals.onnx &nbsp;·&nbsp; localhost:8765 &nbsp;·&nbsp; 100% local
+</div>
+
+<script src="popup.js"></script>
+</body>
+</html>

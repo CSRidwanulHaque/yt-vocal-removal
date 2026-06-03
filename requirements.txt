@@ -1,0 +1,22 @@
+# VocalCut Server Dependencies
+# Install via: pip install -r requirements.txt
+# OR run setup.py which handles GPU-specific onnxruntime automatically
+
+flask>=3.0.0
+flask-cors>=4.0.0
+yt-dlp>=2024.1.1
+static-ffmpeg>=2.5
+audio-separator[cpu]>=0.18.0
+
+# ── ONNX Runtime — install ONE of these (setup.py picks for you) ──────────────
+# NVIDIA CUDA:
+#   pip install onnxruntime-gpu
+#
+# AMD Windows (DirectML):
+#   pip install onnxruntime-directml
+#
+# AMD Linux (ROCm):
+#   pip install onnxruntime-rocm --index-url https://download.pytorch.org/whl/rocm6.1
+#
+# CPU only:
+#   pip install onnxruntime

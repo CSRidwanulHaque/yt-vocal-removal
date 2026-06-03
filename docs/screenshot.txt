@@ -1,0 +1,2 @@
+Place a screenshot of the extension popup here named `screenshot.png`.
+It will be displayed in the README on GitHub.
